@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOVATRIX DIGITAL — MAYA / LISA HUD v3.1</title>
+<style>
+  :root {
+    --bg: #060203;
+    --bg2: #0d0406;
+    --panel: rgba(12, 4, 6, 0.78);
+    --panel-inner: rgba(24, 6, 10, 0.55);
+    --red: #ff1e38;
+    --red-dim: rgba(255, 30, 56, 0.28);
+    --red-line: rgba(255, 30, 56, 0.52);
+    --gold: #ffb84d;
+    --gold-hot: #ffe08a;
+    --text: #f7ecee;
+    --muted: #b08088;
+    --glow: rgba(255, 30, 56, 0.55);
+    --ok: #25e58d;
+  }
+  body.theme-GOLD {
+    --bg: #070603;
+    --bg2: #120f06;
+    --panel: rgba(14, 12, 6, 0.8);
+    --panel-inner: rgba(28, 22, 8, 0.55);
+    --red: #d4af37;
+    --red-dim: rgba(212, 175, 55, 0.26);
+    --red-line: rgba(212, 175, 55, 0.55);
+    --gold: #ffe082;
+    --gold-hot: #fff3c4;
+    --text: #faf6eb;
+    --muted: #b8a97a;
+    --glow: rgba(212, 175, 55, 0.5);
+  }
+  body.theme-CYAN {
+    --bg: #03070b;
+    --bg2: #06111b;
+    --panel: rgba(6, 14, 22, 0.8);
+    --panel-inner: rgba(10, 24, 38, 0.55);
+    --red: #00e5ff;
+    --red-dim: rgba(0, 229, 255, 0.24);
+    --red-line: rgba(0, 229, 255, 0.52);
+    --gold: #80f2ff;
+    --gold-hot: #e0fbff;
+    --text: #eefaff;
+    --muted: #7da8ba;
+    --glow: rgba(0, 229, 255, 0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, #1d060a 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: "Consolas", "Segoe UI", system-ui, sans-serif;
+    user-select: none;
+  }
+
+  /* Subtle dark tactical vignette & scanlines */
+  .bg-fx {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 30, 56, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 30, 56, 0.025) 1px, transparent 1px);
+    background-size: 38px 38px, 38px 38px;
+  }
+  .world-map {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 72vw; max-width: 1120px; height: auto; opacity: 0.14;
+    z-index: 0; pointer-events: none;
+    filter: drop-shadow(0 0 12px var(--red-dim));
+  }
+
+  /* Fullscreen HUD Frame */
+  .hud-shell {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    padding: 8px 10px 10px;
+    display: grid;
+    grid-template-rows: 48px 1fr 92px;
+    gap: 8px;
+  }
+
+  /* Outer chamfered tactical panel */
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--red-line);
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.7), inset 0 0 14px rgba(255, 30, 56, 0.07);
+    clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px,
+                       100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  .card-title {
+    font-size: 10px; font-weight: 800; letter-spacing: 1.6px;
+    color: var(--red); text-transform: uppercase;
+    padding: 5px 8px 4px; border-bottom: 1px solid var(--red-dim);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px;
+    background: linear-gradient(90deg, rgba(28,5,9,0.92), rgba(10,3,5,0.92), rgba(28,5,9,0.92));
+    border: 1px solid var(--red-line);
+    box-shadow: 0 0 18px var(--red-dim);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 7px));
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; }
+  .tb-logo {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--red);
+    background: radial-gradient(circle, var(--gold) 0%, var(--red) 45%, #120205 100%);
+    box-shadow: 0 0 12px var(--glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; color: #0b0204;
+  }
+  .tb-name { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #fff; line-height: 1.1; }
+  .tb-sub { font-size: 9px; letter-spacing: 1.4px; color: var(--red); }
+
+  .tb-clock { text-align: center; line-height: 1.05; }
+  .tb-time { font-size: 19px; font-weight: 900; letter-spacing: 2.5px; color: #fff; text-shadow: 0 0 12px var(--red); font-variant-numeric: tabular-nums; }
+  .tb-date { font-size: 9px; letter-spacing: 1.4px; color: var(--muted); }
+
+  .tb-mid { display: flex; align-items: center; gap: 6px; }
+  .status-dot-pill {
+    padding: 4px 11px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    border: 1px solid var(--ok); color: var(--ok); background: rgba(37, 229, 141, 0.08);
+    display: flex; align-items: center; gap: 5px; letter-spacing: 0.8px;
+  }
+  .status-dot-pill i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--ok);
+    box-shadow: 0 0 8px var(--ok); display: inline-block;
+  }
+  .p-tab {
+    padding: 4px 10px; font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px;
+    border: 1px solid var(--red-dim); background: rgba(255,255,255,0.03);
+    color: var(--muted); cursor: pointer; transition: 0.15s;
+  }
+  .p-tab:hover { color: #fff; border-color: var(--red); }
+  .p-tab.active {
+    background: var(--red); color: #090203; border-color: var(--red);
+    box-shadow: 0 0 12px var(--glow);
+  }
+  .tb-right { display: flex; align-items: center; gap: 5px; }
+  .tb-ico {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--red-dim); background: rgba(255,255,255,0.03);
+    color: var(--text); font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: 0.15s;
+  }
+  .tb-ico:hover { border-color: var(--red); color: var(--red); box-shadow: 0 0 10px var(--red-dim); }
+
+  /* ── MAIN 3-COLUMN BODY ── */
+  .main {
+    display: grid;
+    grid-template-columns: 245px 1fr 245px;
+    gap: 10px;
+    min-height: 0;
+  }
+  .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+
+  /* Left: System Overview bars */
+  .ov-row { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; padding: 3px 8px; color: var(--muted); }
+  .ov-bar { width: 82px; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .ov-bar b { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); }
+
+  /* 2x2 Circular Donut Gauges */
+  .gauges {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px;
+  }
+  .gauge {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px; background: var(--panel-inner); border: 1px solid rgba(255,30,56,0.18);
+  }
+  .gauge svg { width: 62px; height: 62px; transform: rotate(-90deg); }
+  .gauge .ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 5.5; }
+  .gauge .ring-fg {
+    fill: none; stroke: var(--red); stroke-width: 5.5; stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease;
+    filter: drop-shadow(0 0 4px var(--red));
+  }
+  .gauge-val {
+    position: relative; margin-top: -40px; margin-bottom: 18px;
+    font-size: 12px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums;
+  }
+  .gauge-lbl { font-size: 9px; letter-spacing: 1.4px; color: var(--muted); font-weight: 700; }
+
+  /* Memory thin bars */
+  .mem-body { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .mem-item { font-size: 9.5px; }
+  .mem-item div:first-child { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .mem-item strong { color: #fff; }
+  .thin-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .thin-bar b { display: block; height: 100%; width: 20%; background: var(--red); box-shadow: 0 0 8px var(--red); transition: width 0.35s; }
+
+  /* Network Dual Waveform */
+  .net-wrap { padding: 6px 8px 8px; }
+  #netCanvas { width: 100%; height: 58px; display: block; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,30,56,0.2); }
+  .net-nums { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); margin-top: 4px; }
+  .net-nums strong { color: var(--gold); }
+
+  /* ── CENTER 3D MAYA PARTICLE SPHERE STAGE ── */
+  .center-stage {
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 0; overflow: hidden;
+  }
+  #mayaCanvas {
+    width: min(460px, 56vh); height: min(460px, 56vh);
+    max-width: 96%; cursor: pointer;
+  }
+  .core-status {
+    margin-top: -8px;
+    padding: 4px 26px;
+    border: 1px solid var(--red-line);
+    background: linear-gradient(90deg, transparent, rgba(255,30,56,0.22), transparent);
+    font-size: 11px; font-weight: 800; letter-spacing: 3px; color: #fff;
+    text-shadow: 0 0 10px var(--red);
+  }
+  .core-sub {
+    margin-top: 4px; font-size: 8.5px; letter-spacing: 2.8px; color: var(--muted); font-weight: 700;
+  }
+
+  /* ── RIGHT: CORE MODULES & TELEMETRY ── */
+  .wave-mini { padding: 6px 8px; }
+  #audioMini { width: 100%; height: 42px; display: block; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,30,56,0.2); }
+
+  .mod-list { padding: 5px 7px 7px; display: flex; flex-direction: column; gap: 4px; }
+  .mod-btn {
+    width: 100%; padding: 6px 8px; background: var(--panel-inner);
+    border: 1px solid rgba(255,30,56,0.24); color: var(--text);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.9px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; transition: 0.15s;
+  }
+  .mod-btn:hover { border-color: var(--red); background: rgba(255,30,56,0.14); }
+  .mod-led {
+    padding: 1px 6px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.8px;
+    background: rgba(255,30,56,0.2); border: 1px solid var(--red-line); color: var(--gold);
+  }
+  .mod-btn.on .mod-led { background: var(--ok); color: #05140c; border-color: var(--ok); }
+
+  .health-rows { padding: 5px 8px 8px; display: flex; flex-direction: column; gap: 5px; font-size: 9.5px; }
+  .h-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
+  .h-row strong { color: var(--red); font-variant-numeric: tabular-nums; }
+  .chip-row { padding: 5px 7px 7px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .s-chip {
+    padding: 3px 7px; font-size: 9px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--red-dim); background: rgba(255,255,255,0.03); color: var(--muted);
+  }
+  .s-chip:hover { color: #fff; border-color: var(--red); }
+
+  /* ── BOTTOM TRANSCRIPT + INPUT DOCK ── */
+  .bottom-dock {
+    display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px;
+  }
+  .transcript {
+    flex: 1; overflow-y: auto; font-size: 11.5px; line-height: 1.35;
+    padding: 2px 4px; display: flex; flex-direction: column; gap: 3px;
+    user-select: text;
+  }
+  .t-line.user { color: var(--gold); }
+  .t-line.ai { color: #fff; }
+  .input-row { display: flex; gap: 6px; align-items: center; }
+  .cmd-in {
+    flex: 1; padding: 8px 12px; font-size: 12.5px;
+    background: rgba(0, 0, 0, 0.62); border: 1px solid var(--red-line);
+    color: #fff; outline: none; user-select: text;
+    font-family: inherit;
+  }
+  .cmd-in:focus { border-color: var(--gold); box-shadow: 0 0 10px var(--red-dim); }
+  .d-btn {
+    height: 34px; padding: 0 14px; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    border: 1px solid var(--red); background: var(--red); color: #0b0204;
+    cursor: pointer; transition: 0.15s;
+  }
+  .d-btn.ghost { background: rgba(255,30,56,0.12); color: #fff; }
+  .d-btn.ghost.live { background: var(--gold); color: #090203; border-color: var(--gold); box-shadow: 0 0 14px var(--gold); }
+  .d-btn:hover { filter: brightness(1.15); }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal { width: min(540px, 92vw); max-height: 86vh; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+  .fld input, .fld select, .fld textarea {
+    padding: 8px 10px; background: #0a0305; border: 1px solid var(--red-line); color: #fff; font-size: 12px; user-select: text;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .li { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; font-size: 11px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,30,56,0.18); }
+
+  .toast {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 50;
+    padding: 7px 16px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+    background: #140407; border: 1px solid var(--red); color: var(--gold);
+    display: none; box-shadow: 0 0 18px var(--glow);
+  }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .col { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<!-- Subtle World Map Backdrop (matching reference screenshot!) -->
+<svg class="world-map" viewBox="0 0 1000 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#ff1e38">
+    <!-- North America -->
+    <path d="M90 110 L170 75 L260 80 L290 130 L240 175 L220 225 L195 245 L175 215 L145 190 L110 170 Z"/>
+    <!-- Greenland -->
+    <path d="M315 55 L370 48 L385 85 L340 102 Z"/>
+    <!-- South America -->
+    <path d="M235 255 L295 268 L330 325 L295 395 L265 440 L245 380 L230 315 Z"/>
+    <!-- Europe -->
+    <path d="M455 95 L535 88 L565 130 L525 162 L465 158 L445 130 Z"/>
+    <!-- Africa -->
+    <path d="M455 180 L555 178 L595 240 L570 335 L525 395 L485 335 L465 260 L440 220 Z"/>
+    <!-- Asia -->
+    <path d="M555 82 L735 72 L835 125 L815 195 L750 225 L705 265 L660 245 L610 215 L560 175 Z"/>
+    <!-- India highlight peninsula -->
+    <path d="M645 210 L690 212 L680 265 L662 285 L645 245 Z"/>
+    <!-- Japan / SE Asia islands -->
+    <path d="M825 155 L845 162 L840 190 L820 182 Z"/>
+    <path d="M745 270 L785 275 L795 292 L755 288 Z"/>
+    <!-- Australia -->
+    <path d="M775 320 L860 315 L885 365 L840 400 L780 385 Z"/>
+  </g>
+</svg>
+
+<div class="toast" id="toast"></div>
+
+<div class="hud-shell">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo" id="logoGlyph">M</div>
+      <div>
+        <div class="tb-name" id="aiTitle">MAYA / LISA</div>
+        <div class="tb-sub">NOVATRIX DIGITAL • OS v4.0 TURBO</div>
+      </div>
+    </div>
+
+    <div class="tb-clock">
+      <div class="tb-time" id="clock">00:00:00</div>
+      <div class="tb-date" id="dateLbl">LOADING...</div>
+    </div>
+
+    <div class="tb-mid">
+      <div class="status-dot-pill" id="sysPill"><i></i><span id="sysPillTxt">System Ready</span></div>
+      <button class="p-tab active" id="tabMAYA" onclick="setPersona('MAYA')">MAYA</button>
+      <button class="p-tab" id="tabLISA" onclick="setPersona('LISA')">LISA</button>
+      <button class="p-tab" id="tabJARVIS" onclick="setPersona('JARVIS')">JARVIS</button>
+      <button class="p-tab" id="tabVENOM" onclick="setPersona('VENOM')">VENOM</button>
+    </div>
+
+    <div class="tb-right">
+      <button class="tb-ico" title="Voice Mic" onclick="toggleMic()">🎙</button>
+      <button class="tb-ico" title="Stop Voice" onclick="stopAllAudio()">⏹</button>
+      <button class="tb-ico" title="WhatsApp Auto-Send" onclick="openModal('waModal')">💬</button>
+      <button class="tb-ico" title="Screen Vision" onclick="runScreenVision()">👁</button>
+      <button class="tb-ico" title="Settings" onclick="openModal('settingsModal')">⚙</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN STAGE -->
+  <div class="main">
+    <!-- LEFT COLUMN: OVERVIEW + 2x2 GAUGES + MEMORY + NETWORK -->
+    <aside class="col">
+      <div class="card">
+        <div class="card-title"><span>AI SYSTEM OVERVIEW</span><span id="voiceTag">READY</span></div>
+        <div class="ov-row"><span>VOICE ENGINE</span><div class="ov-bar"><b style="width:94%"></b></div></div>
+        <div class="ov-row"><span>WHATSAPP AUTO</span><div class="ov-bar"><b style="width:88%"></b></div></div>
+        <div class="ov-row"><span>CHROME CTRL</span><div class="ov-bar"><b style="width:96%"></b></div></div>
+        <div class="ov-row"><span>SINGLE-SPEAKER</span><div class="ov-bar"><b style="width:100%"></b></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>SYSTEM VITALS</span><span>LIVE</span></div>
+        <div class="gauges">
+          <div class="gauge">
+            <svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="25"/><circle class="ring-fg" id="gCpu" cx="32" cy="32" r="25" stroke-dasharray="157" stroke-dashoffset="157"/></svg>
+            <div class="gauge-val" id="vCpu">0%</div>
+            <div class="gauge-lbl">CPU</div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="25"/><circle class="ring-fg" id="gRam" cx="32" cy="32" r="25" stroke-dasharray="157" stroke-dashoffset="157"/></svg>
+            <div class="gauge-val" id="vRam">0%</div>
+            <div class="gauge-lbl">RAM</div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="25"/><circle class="ring-fg" id="gDisk" cx="32" cy="32" r="25" stroke-dasharray="157" stroke-dashoffset="157"/></svg>
+            <div class="gauge-val" id="vDisk">0%</div>
+            <div class="gauge-lbl">DISK</div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="25"/><circle class="ring-fg" id="gBat" cx="32" cy="32" r="25" stroke-dasharray="157" stroke-dashoffset="0"/></svg>
+            <div class="gauge-val" id="vBat">100%</div>
+            <div class="gauge-lbl">BATTERY</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>MEMORY USAGE</span><span id="osTag">WIN</span></div>
+        <div class="mem-body">
+          <div class="mem-item"><div><span>PHYSICAL RAM</span><strong id="mRam">0%</strong></div><div class="thin-bar"><b id="bRam"></b></div></div>
+          <div class="mem-item"><div><span>DISK STORAGE</span><strong id="mDisk">0%</strong></div><div class="thin-bar"><b id="bDisk"></b></div></div>
+          <div class="mem-item"><div><span>POWER LEVEL</span><strong id="mBat">100%</strong></div><div class="thin-bar"><b id="bBat"></b></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title"><span>NETWORK TRAFFIC</span><span>LIVE</span></div>
+        <div class="net-wrap">
+          <canvas id="netCanvas" width="220" height="58"></canvas>
+          <div class="net-nums"><span>▲ UP <strong id="netUp">0</strong> KB/s</span><span>▼ DN <strong id="netDn">0</strong> KB/s</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: 3D GOLDEN-RED PARTICLE SPHERE + ORBITAL RINGS -->
+    <main class="center-stage">
+      <canvas id="mayaCanvas" width="560" height="560" onclick="toggleMic()" title="Click to talk"></canvas>
+      <div class="core-status" id="coreStatus">SYSTEM READY</div>
+      <div class="core-sub">ADVANCED NEURAL PROCESSING SYSTEM</div>
+    </main>
+
+    <!-- RIGHT COLUMN: AUDIO WAVE + CORE MODULES + SHORTCUTS -->
+    <aside class="col">
+      <div class="card">
+        <div class="card-title"><span>AUDIO WAVEFORM</span><span>LIVE</span></div>
+        <div class="wave-mini">
+          <canvas id="audioMini" width="220" height="42"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>CORE MODULES</span><span>ACTIVE</span></div>
+        <div class="mod-list">
+          <button class="mod-btn on" onclick="openModal('waModal')"><span>WHATSAPP AUTO</span><span class="mod-led">SEND</span></button>
+          <button class="mod-btn on" onclick="runScreenVision()"><span>SCREEN VISION</span><span class="mod-led">SCAN</span></button>
+          <button class="mod-btn on" onclick="organizeDownloads()"><span>CLEAN DOWNLOADS</span><span class="mod-led">SORT</span></button>
+          <button class="mod-btn" onclick="sendCommand('coding mode')"><span>CODING MODE</span><span class="mod-led">RUN</span></button>
+          <button class="mod-btn" onclick="sendCommand('work mode')"><span>WORK MODE</span><span class="mod-led">RUN</span></button>
+          <button class="mod-btn" id="awayBtn" onclick="toggleAway()"><span>AWAY GUARD</span><span class="mod-led" id="awayState">OFF</span></button>
+          <button class="mod-btn" id="clapBtn" onclick="toggleClap()"><span>DOUBLE-CLAP</span><span class="mod-led" id="clapState">OFF</span></button>
+          <button class="mod-btn" id="bgBtn" onclick="toggleBg()"><span>BG LISTEN</span><span class="mod-led" id="bgState">OFF</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>SYSTEM ANALYSIS</span></div>
+        <div class="health-rows">
+          <div class="h-row"><span>ACTIVE PERSONA</span><strong id="hPersona">MAYA / LISA</strong></div>
+          <div class="h-row"><span>CPU LOAD</span><strong id="hCpu">0%</strong></div>
+          <div class="h-row"><span>TIMERS ACTIVE</span><strong id="hRem">0</strong></div>
+          <div class="h-row"><span>AUDIO LOCK</span><strong style="color:var(--ok)">SINGLE</strong></div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title"><span>CHROME SHORTCUTS</span></div>
+        <div class="chip-row" id="shortcutChips"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM LIVE TRANSCRIPT + COMMAND INPUT -->
+  <footer class="card bottom-dock">
+    <div class="transcript" id="chatFeed">
+      <div class="t-line ai"><b>MAYA:</b> Haanji boss! Exact MAYA HUD ready hai — ek time pe sirf ek AI bolega. Bolo WhatsApp, Chrome ya PC pe kya karna hai?</div>
+    </div>
+    <div class="input-row">
+      <button class="d-btn ghost" id="micBtn" onclick="toggleMic()">🎙 MIC</button>
+      <input class="cmd-in" id="cmdInput" placeholder="Type your command... (e.g., WhatsApp pe Rahul ko message bhejo hi, YouTube kholo, Screen pe kya hai?)" onkeydown="if(event.key==='Enter')submitInput()" />
+      <button class="d-btn" onclick="submitInput()">SEND ➤</button>
+      <button class="d-btn ghost" onclick="stopAllAudio()">⏹ MUTE</button>
+    </div>
+  </footer>
+</div>
+
+<!-- WHATSAPP MODAL -->
+<div class="modal-bg" id="waModal">
+  <div class="card modal">
+    <div class="card-title"><span>WHATSAPP AUTO-SEND</span><button class="tb-ico" onclick="closeModal('waModal')">✕</button></div>
+    <div class="fld"><label>Contact Name or 10-digit Number</label><input id="waTarget" placeholder="e.g. Rahul or 9876543210" /></div>
+    <div class="fld"><label>Message</label><textarea id="waMsg" rows="3" placeholder="Hi! Main 10 minute mein aa raha hoon..."></textarea></div>
+    <button class="d-btn" style="width:100%;" onclick="sendWaFromModal()">OPEN &amp; AUTO-SEND</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+  <div class="card modal">
+    <div class="card-title"><span>SETTINGS • VOICE • CONTACTS</span><button class="tb-ico" onclick="closeModal('settingsModal')">✕</button></div>
+    <div class="fld"><label>Gemini API Key (saved locally on your PC — never shared)</label><input id="cfgKey" type="password" placeholder="AIza... (optional for Maya neural voice &amp; local PC control)" /></div>
+    <div class="row2">
+      <div class="fld">
+        <label>Voice Engine</label>
+        <select id="cfgEngine">
+          <option value="auto">Auto (Maya Neural Fast)</option>
+          <option value="edge">Edge Neural Only (Sweet Hindi Girl)</option>
+          <option value="gemini">Gemini TTS (+ Edge Fallback)</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Female / Male Voice</label>
+        <select id="cfgEdgeVoice">
+          <option value="hi-IN-SwaraNeural">Swara (Maya Sweet Hindi Girl)</option>
+          <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
+          <option value="en-IN-PrabhatNeural">Prabhat (JARVIS Crisp)</option>
+          <option value="hi-IN-MadhurNeural">Madhur (VENOM Deep)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2" style="font-size:11px;">
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="cfgTts" checked /> Voice Reply ON</label>
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="cfgWaAuto" checked /> WhatsApp Auto-Enter</label>
+    </div>
+    <button class="d-btn" onclick="saveSettings()">SAVE SETTINGS</button>
+
+    <div class="card-title" style="margin-top:4px;"><span>WHATSAPP CONTACTS</span></div>
+    <div class="row2">
+      <input id="cName" placeholder="Name (e.g. Rahul)" style="padding:6px;background:#0a0305;border:1px solid var(--red-line);color:#fff;" />
+      <input id="cPhone" placeholder="Phone (e.g. 9876543210)" style="padding:6px;background:#0a0305;border:1px solid var(--red-line);color:#fff;" />
+    </div>
+    <button class="d-btn ghost" onclick="addContact()">+ ADD CONTACT</button>
+    <div id="contactsList" style="display:flex;flex-direction:column;gap:4px;"></div>
+
+    <div class="card-title" style="margin-top:4px;"><span>CHROME SHORTCUTS</span></div>
+    <div class="row2">
+      <input id="sName" placeholder="Shortcut (e.g. insta)" style="padding:6px;background:#0a0305;border:1px solid var(--red-line);color:#fff;" />
+      <input id="sUrl" placeholder="https://instagram.com" style="padding:6px;background:#0a0305;border:1px solid var(--red-line);color:#fff;" />
+    </div>
+    <button class="d-btn ghost" onclick="addShortcut()">+ ADD SHORTCUT</button>
+    <div id="shortcutsList" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   STRICT SINGLE-SPEAKER AUDIO LOCK (ZERO OVERLAPPING VOICES!)
+   ══════════════════════════════════════════════════════════════ */
+let currentPersona = "MAYA";
+let voiceGain = 1.6;
+let _audioCtx = null;
+let ttsEnabled = true;
+let activeAudio = null;
+let activeFetchCtrl = null;
+let speakSeq = 0;
+let isSpeaking = false;
+let isListening = false;
+let isThinking = false;
+let audioEnergy = 0;
+let lastEventId = 0;
+let recognition = null;
+const netUpHist = new Array(40).fill(0);
+const netDnHist = new Array(40).fill(0);
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function setCoreStatus(txt) {
+  document.getElementById("coreStatus").textContent = txt;
+  document.getElementById("sysPillTxt").textContent = txt;
+}
+
+function addMsg(role, text) {
+  const feed = document.getElementById("chatFeed");
+  const d = document.createElement("div");
+  d.className = "t-line " + role;
+  const label = role === "user" ? "YOU" : (currentPersona === "LISA" ? "MAYA" : currentPersona);
+  d.innerHTML = `<b>${label}:</b> `;
+  d.appendChild(document.createTextNode(text));
+  feed.appendChild(d);
+  feed.scrollTop = feed.scrollHeight;
+  while (feed.children.length > 18) feed.removeChild(feed.firstChild);
+}
+
+function stopAllAudio() {
+  speakSeq++;
+  if (activeFetchCtrl) { try { activeFetchCtrl.abort(); } catch(e){} activeFetchCtrl = null; }
+  if (activeAudio) { try { activeAudio.pause(); activeAudio.src = ""; } catch(e){} activeAudio = null; }
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  isSpeaking = false;
+  audioEnergy = 0;
+  setCoreStatus(isListening ? "LISTENING" : "SYSTEM READY");
+  fetch("/api/tts/stop", { method: "POST" }).catch(() => {});
+}
+
+async function speakText(text) {
+  if (!ttsEnabled || !text) return;
+  stopAllAudio();
+  const mySeq = speakSeq;
+  const ctrl = new AbortController();
+  activeFetchCtrl = ctrl;
+  isSpeaking = true;
+  setCoreStatus("SPEAKING");
+  try {
+    const r = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: ctrl.signal,
+    });
+    const j = await r.json();
+    if (mySeq !== speakSeq || j.skipped) return;
+    if (j.audio_b64) {
+      document.getElementById("voiceTag").textContent = (j.engine || "NEURAL").toUpperCase();
+      const audio = new Audio(`data:${j.mime || "audio/mpeg"};base64,${j.audio_b64}`);
+      activeAudio = audio;
+      audio.onended = () => {
+        if (mySeq === speakSeq) {
+          isSpeaking = false; audioEnergy = 0; activeAudio = null;
+          setCoreStatus("SYSTEM READY");
+        }
+      };
+      audio.onerror = () => {
+        if (mySeq === speakSeq) { isSpeaking = false; audioEnergy = 0; activeAudio = null; }
+      };
+      try {
+        if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (_audioCtx.state === "suspended") await _audioCtx.resume();
+        const srcNode = _audioCtx.createMediaElementSource(audio);
+        const gainNode = _audioCtx.createGain();
+        gainNode.gain.value = voiceGain;
+        srcNode.connect(gainNode);
+        gainNode.connect(_audioCtx.destination);
+      } catch (e) {}
+      await audio.play();
+      return;
+    }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+  }
+  if (mySeq === speakSeq) { isSpeaking = false; audioEnergy = 0; setCoreStatus("SYSTEM READY"); }
+}
+
+/* Persona Switch — DEFAULT is iconic Crimson + Amber-Gold MAYA look! */
+function applyPersonaUI(p) {
+  currentPersona = (p || "MAYA").toUpperCase();
+  document.body.className = currentPersona === "JARVIS" ? "theme-GOLD" : "";
+  ["MAYA", "LISA", "JARVIS", "VENOM"].forEach(k => {
+    const el = document.getElementById("tab" + k);
+    if (el) el.classList.toggle("active", k === currentPersona);
+  });
+  document.getElementById("aiTitle").textContent = currentPersona;
+  document.getElementById("hPersona").textContent = currentPersona;
+  document.getElementById("logoGlyph").textContent = currentPersona[0];
+}
+
+async function setPersona(p) {
+  stopAllAudio();
+  applyPersonaUI(p);
+  const theme = p === "JARVIS" ? "GOLD" : "VENOM";
+  await fetch("/api/config", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ persona: p, theme }) });
+  const greet = p === "LISA" ? "Haanji boss! Main Maya ready hoon."
+    : p === "VENOM" ? "VENOM active hai. Command bolo."
+    : "JARVIS online boss. Systems ready.";
+  addMsg("ai", greet);
+  speakText(greet);
+}
+
+/* Commands */
+async function sendCommand(text) {
+  const clean = (text || "").trim();
+  if (!clean) return;
+  stopAllAudio();
+  addMsg("user", clean);
+  isThinking = true;
+  setCoreStatus("PROCESSING");
+  try {
+    const r = await fetch("/api/command", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ text: clean })
+    });
+    const j = await r.json();
+    isThinking = false;
+    if (j.actions && j.actions.persona) applyPersonaUI(j.actions.persona);
+    if (j.actions && j.actions.latency_ms !== undefined) document.getElementById("voiceTag").textContent = `⚡ ${j.actions.latency_ms}ms`;
+    const rep = j.reply || "Done boss!";
+    addMsg("ai", rep);
+    speakText(rep);
+  } catch (e) {
+    isThinking = false;
+    setCoreStatus("OFFLINE");
+    addMsg("ai", "Local server se connection nahi ho pa raha.");
+  }
+}
+
+function submitInput() {
+  const inp = document.getElementById("cmdInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = "";
+  sendCommand(val);
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("Voice input Chrome / Edge mein best chalta hai!"); return; }
+  if (isListening && recognition) {
+    recognition.stop(); isListening = false;
+    document.getElementById("micBtn").classList.remove("live");
+    setCoreStatus("SYSTEM READY");
+    return;
+  }
+  stopAllAudio();
+  recognition = new SR();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById("micBtn").classList.add("live");
+    setCoreStatus("LISTENING");
+  };
+  recognition.onresult = (ev) => { sendCommand(ev.results[0][0].transcript); };
+  recognition.onerror = () => {
+    isListening = false;
+    document.getElementById("micBtn").classList.remove("live");
+    setCoreStatus("SYSTEM READY");
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById("micBtn").classList.remove("live");
+    if (!isThinking && !isSpeaking) setCoreStatus("SYSTEM READY");
+  };
+  recognition.start();
+}
+
+async function runScreenVision() {
+  stopAllAudio(); addMsg("user", "Screen pe kya hai?"); setCoreStatus("SCANNING SCREEN");
+  const r = await fetch("/api/vision", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ question: "" }) });
+  const j = await r.json(); addMsg("ai", j.reply); speakText(j.reply);
+}
+async function organizeDownloads() {
+  const r = await fetch("/api/organize", { method: "POST" });
+  const j = await r.json(); addMsg("ai", j.reply); speakText(j.reply);
+}
+async function sendWaFromModal() {
+  const target = document.getElementById("waTarget").value.trim();
+  const message = document.getElementById("waMsg").value.trim();
+  if (!target || !message) { toast("Contact aur message dono bharo!"); return; }
+  closeModal("waModal");
+  const r = await fetch("/api/whatsapp/send", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ target, message }) });
+  const j = await r.json(); addMsg("ai", j.reply); speakText(j.reply);
+}
+async function toggleAway() {
+  const cur = document.getElementById("awayState").textContent === "ON";
+  const r = await fetch("/api/away/toggle", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ enable: !cur }) });
+  const j = await r.json(); toast(j.reply); addMsg("ai", j.reply);
+}
+async function toggleClap() {
+  const cur = document.getElementById("clapState").textContent === "ON";
+  const j = await (await fetch("/api/clap/toggle", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ enable: !cur }) })).json();
+  toast(j.reply);
+}
+async function toggleBg() {
+  const cur = document.getElementById("bgState").textContent === "ON";
+  const j = await (await fetch("/api/bglisten/toggle", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ enable: !cur }) })).json();
+  toast(j.reply);
+}
+
+/* Modals, Config, Contacts, Shortcuts */
+function openModal(id) { document.getElementById(id).classList.add("open"); if (id === "settingsModal") loadSettingsData(); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function loadSettingsData() {
+  const cfg = await (await fetch("/api/config")).json();
+  applyPersonaUI(cfg.persona || "LISA");
+  ttsEnabled = cfg.tts_enabled !== false;
+  document.getElementById("cfgTts").checked = ttsEnabled;
+  document.getElementById("cfgWaAuto").checked = cfg.whatsapp_auto_send !== false;
+  document.getElementById("cfgEngine").value = cfg.voice_engine || "auto";
+  if (cfg.edge_voice) document.getElementById("cfgEdgeVoice").value = cfg.edge_voice;
+  await loadContacts(); await loadShortcuts();
+}
+async function saveSettings() {
+  const body = {
+    voice_engine: document.getElementById("cfgEngine").value,
+    edge_voice: document.getElementById("cfgEdgeVoice").value,
+    tts_enabled: document.getElementById("cfgTts").checked,
+    whatsapp_auto_send: document.getElementById("cfgWaAuto").checked,
+  };
+  const key = document.getElementById("cfgKey").value.trim();
+  if (key) body.gemini_api_key = key;
+  await fetch("/api/config", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+  ttsEnabled = body.tts_enabled; document.getElementById("cfgKey").value = "";
+  toast("Settings saved!"); closeModal("settingsModal");
+}
+async function loadContacts() {
+  const { contacts } = await (await fetch("/api/contacts")).json();
+  const box = document.getElementById("contactsList"); box.innerHTML = "";
+  Object.entries(contacts || {}).forEach(([n, p]) => {
+    const d = document.createElement("div"); d.className = "li";
+    d.innerHTML = `<span><b>${n}</b> — ${p}</span><button class="tb-ico" style="width:22px;height:22px" onclick="delContact('${n.replace(/'/g,"")}')">✕</button>`;
+    box.appendChild(d);
+  });
+}
+async function addContact() {
+  const name = document.getElementById("cName").value.trim(), phone = document.getElementById("cPhone").value.trim();
+  if (!name || !phone) return;
+  await fetch("/api/contacts", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name, phone }) });
+  document.getElementById("cName").value = ""; document.getElementById("cPhone").value = ""; loadContacts(); toast("Contact saved!");
+}
+async function delContact(name) {
+  await fetch("/api/contacts", { method: "DELETE", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name }) }); loadContacts();
+}
+async function loadShortcuts() {
+  const { shortcuts } = await (await fetch("/api/shortcuts")).json();
+  const box = document.getElementById("shortcutsList"), chips = document.getElementById("shortcutChips");
+  if (box) box.innerHTML = ""; if (chips) chips.innerHTML = "";
+  Object.entries(shortcuts || {}).forEach(([n, u]) => {
+    if (box) {
+      const d = document.createElement("div"); d.className = "li";
+      d.innerHTML = `<span><b>${n}</b> → ${u}</span><button class="tb-ico" style="width:22px;height:22px" onclick="delShortcut('${n.replace(/'/g,"")}')">✕</button>`;
+      box.appendChild(d);
+    }
+    if (chips) {
+      const c = document.createElement("span"); c.className = "s-chip"; c.textContent = n.toUpperCase();
+      c.onclick = () => sendCommand(`open ${n}`); chips.appendChild(c);
+    }
+  });
+}
+async function addShortcut() {
+  const name = document.getElementById("sName").value.trim(), url = document.getElementById("sUrl").value.trim();
+  if (!name || !url) return;
+  await fetch("/api/shortcuts", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name, url }) });
+  document.getElementById("sName").value = ""; document.getElementById("sUrl").value = ""; loadShortcuts(); toast("Shortcut added!");
+}
+async function delShortcut(name) {
+  await fetch("/api/shortcuts", { method: "DELETE", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name }) }); loadShortcuts();
+}
+
+/* Telemetry + Sparklines */
+function setGauge(ringId, valId, pct) {
+  const p = Math.max(0, Math.min(100, pct || 0));
+  document.getElementById(ringId).style.strokeDashoffset = (157 * (1 - p / 100)).toFixed(1);
+  document.getElementById(valId).textContent = Math.round(p) + "%";
+}
+function drawNetGraph() {
+  const c = document.getElementById("netCanvas"), g = c.getContext("2d");
+  const w = c.width, h = c.height; g.clearRect(0, 0, w, h);
+  g.strokeStyle = "rgba(255,30,56,0.16)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, h/2); g.lineTo(w, h/2); g.stroke();
+  const maxV = Math.max(10, ...netUpHist, ...netDnHist);
+  const plot = (arr, color) => {
+    g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
+    arr.forEach((v, i) => {
+      const x = (i / (arr.length - 1)) * w;
+      const y = h - 4 - (v / maxV) * (h - 10);
+      i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+    });
+    g.stroke();
+  };
+  plot(netDnHist, "#ff1e38");
+  plot(netUpHist, "#ffb84d");
+}
+
+async function pollTelemetry() {
+  try {
+    const t = await (await fetch("/api/telemetry")).json();
+    setGauge("gCpu", "vCpu", t.cpu);
+    setGauge("gRam", "vRam", t.ram);
+    setGauge("gDisk", "vDisk", t.disk);
+    setGauge("gBat", "vBat", t.battery);
+    document.getElementById("mRam").textContent = Math.round(t.ram || 0) + "%";
+    document.getElementById("bRam").style.width = (t.ram || 0) + "%";
+    document.getElementById("mDisk").textContent = Math.round(t.disk || 0) + "%";
+    document.getElementById("bDisk").style.width = (t.disk || 0) + "%";
+    document.getElementById("mBat").textContent = Math.round(t.battery || 100) + "%";
+    document.getElementById("bBat").style.width = (t.battery || 100) + "%";
+    document.getElementById("hCpu").textContent = Math.round(t.cpu || 0) + "%";
+    document.getElementById("hRem").textContent = (t.reminders || []).length;
+    document.getElementById("osTag").textContent = (t.os || "WIN").split(" ")[0].toUpperCase();
+    document.getElementById("clock").textContent = t.time || "";
+    const now = new Date();
+    document.getElementById("dateLbl").textContent = now.toDateString().toUpperCase();
+
+    const up = t.net_up_kb || 0, dn = t.net_dn_kb || 0;
+    document.getElementById("netUp").textContent = up;
+    document.getElementById("netDn").textContent = dn;
+    netUpHist.push(up); netUpHist.shift();
+    netDnHist.push(dn); netDnHist.shift();
+    drawNetGraph();
+
+    if (t.runtime) {
+      const s = (b, st, on) => { document.getElementById(st).textContent = on ? "ON" : "OFF"; document.getElementById(b).classList.toggle("on", !!on); };
+      s("awayBtn", "awayState", t.runtime.away_active);
+      s("clapBtn", "clapState", t.runtime.clap_active);
+      s("bgBtn", "bgState", t.runtime.bg_active);
+    }
+  } catch (e) {}
+}
+
+async function pollEvents() {
+  try {
+    const { events } = await (await fetch(`/api/events?since=${lastEventId}`)).json();
+    for (const ev of (events || [])) {
+      lastEventId = Math.max(lastEventId, ev.id);
+      if (ev.kind === "toast" && ev.payload.text) toast(ev.payload.text);
+      if (ev.kind === "speak" && ev.payload.text) { addMsg("ai", ev.payload.text); speakText(ev.payload.text); }
+      if (ev.kind === "clap_wake") { toast("Double-Clap Wake! Listening..."); }
+      if (ev.kind === "bg_command" && ev.payload) { addMsg("user", ev.payload.user); addMsg("ai", ev.payload.reply); }
+    }
+  } catch (e) {}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EXACT MAYA AI 3D PARTICLE SPHERE + ORBITAL RINGS (60 FPS)
+   ══════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById("mayaCanvas");
+const ctx = canvas.getContext("2d");
+const CW = canvas.width, CH = canvas.height, CX = CW / 2, CY = CH / 2;
+
+// Generate Fibonacci 3D particle sphere points
+const N_PTS = 175;
+const PTS = [];
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+for (let i = 0; i < N_PTS; i++) {
+  const y = 1 - (i / (N_PTS - 1)) * 2;
+  const radius = Math.sqrt(Math.max(0, 1 - y * y));
+  const theta = GOLDEN * i;
+  PTS.push({
+    x: Math.cos(theta) * radius,
+    y: y,
+    z: Math.sin(theta) * radius,
+    size: 1.4 + (i % 5) * 0.45,
+    isGold: i % 3 !== 0,
+  });
+}
+
+let rotY = 0, rotX = 0.28;
+let miniPhase = 0;
+
+function drawMiniWave() {
+  const mc = document.getElementById("audioMini"), mg = mc.getContext("2d");
+  const w = mc.width, h = mc.height; mg.clearRect(0, 0, w, h);
+  miniPhase += isSpeaking ? 0.22 : isListening ? 0.16 : 0.05;
+  const amp = isSpeaking ? 15 : isListening ? 11 : 4;
+  mg.strokeStyle = "#ff1e38"; mg.lineWidth = 1.6; mg.beginPath();
+  for (let x = 0; x <= w; x += 3) {
+    const y = h/2 + Math.sin(x * 0.09 + miniPhase) * Math.cos(x * 0.03 - miniPhase * 0.7) * amp;
+    x === 0 ? mg.moveTo(x, y) : mg.lineTo(x, y);
+  }
+  mg.stroke();
+  mg.strokeStyle = "rgba(255,184,77,0.7)"; mg.lineWidth = 1.1; mg.beginPath();
+  for (let x = 0; x <= w; x += 3) {
+    const y = h/2 + Math.sin(x * 0.14 - miniPhase * 1.3) * amp * 0.65;
+    x === 0 ? mg.moveTo(x, y) : mg.lineTo(x, y);
+  }
+  mg.stroke();
+}
+
+function drawMayaSphere() {
+  const speed = isSpeaking ? 0.022 : isListening ? 0.017 : isThinking ? 0.028 : 0.0065;
+  rotY += speed;
+  const targetE = isSpeaking ? (0.65 + 0.35 * Math.abs(Math.sin(rotY * 7)))
+    : isListening ? (0.45 + 0.25 * Math.abs(Math.sin(rotY * 5)))
+    : isThinking ? 0.55 : 0.1;
+  audioEnergy += (targetE - audioEnergy) * 0.14;
+
+  const isGoldTheme = document.body.classList.contains("theme-GOLD");
+  const cRed = isGoldTheme ? "#d4af37" : "#ff1e38";
+  const cGold = isGoldTheme ? "#fff0a8" : "#ffb84d";
+
+  ctx.clearRect(0, 0, CW, CH);
+
+  // Outer warm crimson ambient glow
+  const bg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 260);
+  bg.addColorStop(0, isGoldTheme ? "rgba(255,220,110,0.22)" : "rgba(255,60,30,0.25)");
+  bg.addColorStop(0.55, isGoldTheme ? "rgba(212,175,55,0.08)" : "rgba(255,20,45,0.09)");
+  bg.addColorStop(1, "transparent");
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(CX, CY, 265, 0, Math.PI * 2); ctx.fill();
+
+  // Outer double target/radar rings (matching exact screenshot!)
+  ctx.save(); ctx.translate(CX, CY);
+  ctx.strokeStyle = cRed; ctx.globalAlpha = 0.72; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 212, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.globalAlpha = 0.4; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, 224, 0, Math.PI * 2); ctx.stroke();
+
+  // Spinning outer notched arc brackets
+  ctx.save(); ctx.rotate(-rotY * 0.45);
+  ctx.strokeStyle = cRed; ctx.globalAlpha = 0.9; ctx.lineWidth = 3.2;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath(); ctx.arc(0, 0, 232, i * Math.PI/2 + 0.18, i * Math.PI/2 + 0.78); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Tick marks on radar circle
+  ctx.save(); ctx.rotate(rotY * 0.18);
+  ctx.strokeStyle = cRed; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    const len = i % 5 === 0 ? 9 : 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 196, Math.sin(a) * 196);
+    ctx.lineTo(Math.cos(a) * (196 + len), Math.sin(a) * (196 + len));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Inner faint core aura
+  const cg = ctx.createRadialGradient(0, 0, 8, 0, 0, 118 + audioEnergy * 18);
+  cg.addColorStop(0, "rgba(255,215,130,0.42)");
+  cg.addColorStop(0.55, "rgba(255,40,35,0.18)");
+  cg.addColorStop(1, "transparent");
+  ctx.globalAlpha = 1; ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.fill();
+
+  // Back half of tilted orbital rings
+  const drawOrbit = (rx, ry, tilt, color, alpha, lw, phase) => {
+    ctx.save(); ctx.rotate(tilt);
+    ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    // Glowing comet node traveling on the ring
+    const px = Math.cos(phase) * rx, py = Math.sin(phase) * ry;
+    ctx.fillStyle = "#fff"; ctx.globalAlpha = 0.95;
+    ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  drawOrbit(182 + audioEnergy * 10, 44, -0.34, cGold, 0.85, 2.2, rotY * 2.2);
+  drawOrbit(168 + audioEnergy * 8, 38, 0.42, cRed, 0.72, 1.6, -rotY * 1.9 + 1.4);
+
+  // Project 3D Fibonacci Particle Sphere
+  const R = 112 + audioEnergy * 16;
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const proj = PTS.map(p => {
+    const x1 = p.x * cy - p.z * sy;
+    const z1 = p.x * sy + p.z * cy;
+    const y2 = p.y * cx - z1 * sx;
+    const z2 = p.y * sx + z1 * cx;
+    const scale = 340 / (340 - z2 * 95);
+    return { x: x1 * R * scale, y: y2 * R * scale, z: z2, s: p.size * scale, isGold: p.isGold };
+  });
+
+  // Subtle neural constellation lines connecting close front particles
+  ctx.lineWidth = 0.75;
+  for (let i = 0; i < proj.length; i += 2) {
+    const a = proj[i];
+    if (a.z < -0.25) continue;
+    for (let j = i + 1; j < proj.length; j += 3) {
+      const b = proj[j];
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 1050) {
+        ctx.strokeStyle = (i + j) % 2 === 0 ? cGold : cRed;
+        ctx.globalAlpha = (1 - d2 / 1050) * 0.42;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+  }
+
+  // Sort back-to-front and draw glowing particles
+  proj.sort((a, b) => a.z - b.z);
+  for (const p of proj) {
+    const alpha = Math.max(0.18, Math.min(1, 0.55 + p.z * 0.48));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.isGold ? cGold : cRed;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Center crisp glowing wordmark ("MAYA" / "JARVIS" / "VENOM")
+  const word = currentPersona;
+  ctx.globalAlpha = 1;
+  ctx.font = "900 32px 'Consolas', 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = cGold;
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = "#fff8eb";
+  ctx.fillText(word, 0, 2);
+  ctx.shadowBlur = 0;
+
+  ctx.restore();
+  drawMiniWave();
+  requestAnimationFrame(drawMayaSphere);
+}
+
+/* Boot */
+(async () => {
+  await loadSettingsData();
+  pollTelemetry();
+  setInterval(pollTelemetry, 1600);
+  setInterval(pollEvents, 1100);
+  drawMayaSphere();
+})();
+</script>
+</body>
+</html>
