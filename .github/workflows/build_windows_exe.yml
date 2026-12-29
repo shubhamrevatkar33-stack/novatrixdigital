@@ -1,4 +1,4 @@
-name: Build JARVIS & LISA PC v4.0 TURBO EXE
+name: Build JARVIS & LISA PC v5.0 SYMBIOTE EXE
 
 on:
   push:
@@ -23,10 +23,10 @@ jobs:
           pip install -r requirements.txt pyinstaller
 
       - name: Build single Windows EXE
-        run: pyinstaller --noconfirm --onefile --console --name "JARVIS_LISA_PC_v4_TURBO" --add-data "ui;ui" --hidden-import edge_tts --collect-all edge_tts --hidden-import pyperclip --hidden-import PIL --hidden-import pycaw --hidden-import comtypes server.py
+        run: pyinstaller --noconfirm --onefile --console --name "JARVIS_LISA_PC_v5_SYMBIOTE" --add-data "ui;ui" --hidden-import edge_tts --collect-all edge_tts --hidden-import pyperclip --hidden-import PIL --hidden-import pycaw --hidden-import comtypes server.py
 
       - name: Upload Windows EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JarvisLisa-PC-v4-TURBO-EXE
-          path: dist/JARVIS_LISA_PC_v4_TURBO.exe
+          name: JarvisLisa-PC-v5-SYMBIOTE-EXE
+          path: dist/JARVIS_LISA_PC_v5_SYMBIOTE.exe

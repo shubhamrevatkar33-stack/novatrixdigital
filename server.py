@@ -1146,6 +1146,114 @@ def v4_on_clap_wake_background():
     threading.Thread(target=_listen_once, daemon=True).start()
 
 
+
+# ═════════════════════════════════════════════════════════════
+# v5.0 SYMBIOTE — 6 ORIGINAL ULTRA-FAST PC MODES
+# ═════════════════════════════════════════════════════════════
+def v5_creator_sort_exports():
+    home = os.path.expanduser("~")
+    dl = os.path.join(home, "Downloads")
+    exp = os.path.join(home, "NOVATRIX_Exports")
+    os.makedirs(exp, exist_ok=True)
+    moved = 0
+    if os.path.isdir(dl):
+        for entry in os.listdir(dl):
+            src = os.path.join(dl, entry)
+            if os.path.isfile(src) and os.path.splitext(entry)[1].lower() in (".mp4", ".mov", ".apk", ".aab", ".png"):
+                if "novatrix" in entry.lower() or "arrow" in entry.lower() or "jarvis" in entry.lower() or entry.lower().endswith((".mp4", ".apk")):
+                    dst = os.path.join(exp, entry)
+                    if not os.path.exists(dst):
+                        try:
+                            shutil.move(src, dst)
+                            moved += 1
+                        except Exception:
+                            pass
+    try:
+        open_path_on_system(exp)
+    except Exception:
+        pass
+    return moved
+
+
+def v5_panic_boss_key():
+    """Instant hide all windows + mute system audio + stop AI voice."""
+    next_speaker_seq()
+    try:
+        set_windows_volume(0)
+    except Exception:
+        pass
+    if IS_WIN:
+        try:
+            import pyautogui
+            pyautogui.hotkey("win", "d")
+        except Exception:
+            pass
+    push_event("panic_hide", {})
+    return "Boss key activated — sab hide aur mute kar diya.", {"panic": True, "silent": True}
+
+
+def v5_handle_modes(text, cfg):
+    low = text.strip().lower()
+
+    # 1. Ghost Guard Mode (Pro Security + Venom Warning)
+    if any(k in low for k in ("ghost mode", "ghost guard", "stealth guard")):
+        cfg["persona"] = "VENOM"
+        cfg["theme"] = "VENOM"
+        save_config(cfg)
+        msg = start_away_mode()
+        return f"Ghost Guard Mode ON! {msg} Koi laptop chhuega to photo kheench ke lock kar dunga.", {
+            "persona": "VENOM", "mode": "ghost"
+        }
+
+    # 2. Hacker / Dev Matrix Mode
+    if any(k in low for k in ("hacker mode", "matrix mode", "dev mode")):
+        webbrowser.open("https://github.com/shubhamrevatkar33-stack/novatrixdigital/actions")
+        try:
+            open_app_local("vs code")
+        except Exception:
+            pass
+        return "Hacker Matrix Mode ON! VS Code aur GitHub Actions khol diye hain boss.", {
+            "mode": "matrix", "theme": "MATRIX"
+        }
+
+    # 3. Creator / Studio Mode
+    if any(k in low for k in ("creator mode", "studio mode")):
+        webbrowser.open("https://studio.youtube.com")
+        webbrowser.open("https://itch.io/dashboard")
+        moved = v5_creator_sort_exports()
+        return f"Creator Studio Mode ON! YouTube Studio, itch.io aur NOVATRIX_Exports ready ({moved} files sorted).", {
+            "mode": "creator"
+        }
+
+    # 4. Night / Chill Mode
+    if any(k in low for k in ("night mode", "chill mode", "sleep mode light")):
+        try:
+            set_brightness_windows(20)
+            set_windows_volume(35)
+        except Exception:
+            pass
+        cfg["persona"] = "MAYA"
+        save_config(cfg)
+        return "Night Chill Mode ON boss. Brightness 20% aur volume 35% kar diya — aaram se enjoy karo.", {
+            "persona": "MAYA", "mode": "night"
+        }
+
+    # 5. Panic / Boss Key Mode
+    if any(k in low for k in ("panic mode", "boss key", "hide all", "sab chhupao")):
+        return v5_panic_boss_key()
+
+    # 6. Mini Floating Orb Mode
+    if any(k in low for k in ("mini orb", "mini mode", "floating orb", "chhota orb")):
+        return "Mini Orb Mode ON! Corner mein ready hoon — click karke wapas full screen kar lena.", {
+            "mode": "mini"
+        }
+
+    if any(k in low for k in ("full mode", "fullscreen hud", "bada orb", "exit mini")):
+        return "Full MAYA HUD wapas aa gaya boss!", {"mode": "full"}
+
+    return None, {}
+
+
 # ─────────────────────────────────────────────────────────────
 # WINDOWS PC CONTROLS
 # ─────────────────────────────────────────────────────────────
@@ -2259,6 +2367,17 @@ def vision_api():
     return jsonify({"reply": analyze_screen_vision(q, cfg)})
 
 
+@app.route("/api/mode", methods=["POST"])
+def mode_api():
+    body = request.get_json(silent=True) or {}
+    name = str(body.get("mode", "")).strip().lower()
+    cfg = load_config()
+    rep, acts = v5_handle_modes(f"{name} mode", cfg)
+    if rep is None:
+        return jsonify({"reply": "Unknown mode", "actions": {}}), 400
+    return jsonify({"reply": rep, "actions": acts})
+
+
 @app.route("/api/organize", methods=["POST"])
 def organize_api():
     return jsonify({"reply": organize_downloads_folder()})
@@ -2363,7 +2482,7 @@ if __name__ == "__main__":
     if boot_cfg.get("bg_listen_enabled"):
         BG_LISTEN.start()
     print("=====================================================")
-    print("  NOVATRIX DIGITAL — JARVIS & LISA PC v4.0 TURBO (MAYA HUD)")
+    print("  NOVATRIX DIGITAL — JARVIS & LISA PC v5.0 SYMBIOTE (MAYA HUD)")
     print("  Maya Neural Voice | WhatsApp & Chrome Auto | Single-Speaker Lock")
     print("  Open: http://127.0.0.1:5055")
     print("=====================================================")

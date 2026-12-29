@@ -306,6 +306,36 @@
     .main { grid-template-columns: 1fr; }
     .col { display: none; }
   }
+
+  body.theme-MATRIX {
+    --bg: #020804;
+    --bg2: #04140a;
+    --panel: rgba(4, 18, 10, 0.82);
+    --panel-inner: rgba(6, 26, 14, 0.6);
+    --red: #00ff88;
+    --red-dim: rgba(0, 255, 136, 0.25);
+    --red-line: rgba(0, 255, 136, 0.52);
+    --gold: #aaffcc;
+    --gold-hot: #ffffff;
+    --text: #eafff2;
+    --muted: #68b890;
+    --glow: rgba(0, 255, 136, 0.52);
+  }
+  body.mini-mode .topbar,
+  body.mini-mode .col,
+  body.mini-mode .bottom-dock,
+  body.mini-mode .core-sub { display: none !important; }
+  body.mini-mode .hud-shell { grid-template-rows: 1fr; padding: 0; }
+  body.mini-mode .main { grid-template-columns: 1fr; }
+  body.mini-mode .center-stage { justify-content: center; align-items: center; }
+  body.mini-mode #mayaCanvas { width: 260px; height: 260px; }
+  .mini-exit {
+    display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 60; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--red); background: #0e0406; color: var(--gold); font-size: 11px; font-weight: 800;
+  }
+  body.mini-mode .mini-exit { display: block; }
+
 </style>
 </head>
 <body>
@@ -336,6 +366,7 @@
 </svg>
 
 <div class="toast" id="toast"></div>
+<button class="mini-exit" onclick="toggleMiniMode(false)">⤢ EXPAND FULL HUD</button>
 
 <div class="hud-shell">
   <!-- TOP HEADER BAR -->
@@ -344,7 +375,7 @@
       <div class="tb-logo" id="logoGlyph">M</div>
       <div>
         <div class="tb-name" id="aiTitle">MAYA / LISA</div>
-        <div class="tb-sub">NOVATRIX DIGITAL • OS v4.0 TURBO</div>
+        <div class="tb-sub">NOVATRIX DIGITAL • OS v5.0 SYMBIOTE</div>
       </div>
     </div>
 
@@ -448,8 +479,12 @@
           <button class="mod-btn on" onclick="openModal('waModal')"><span>WHATSAPP AUTO</span><span class="mod-led">SEND</span></button>
           <button class="mod-btn on" onclick="runScreenVision()"><span>SCREEN VISION</span><span class="mod-led">SCAN</span></button>
           <button class="mod-btn on" onclick="organizeDownloads()"><span>CLEAN DOWNLOADS</span><span class="mod-led">SORT</span></button>
-          <button class="mod-btn" onclick="sendCommand('coding mode')"><span>CODING MODE</span><span class="mod-led">RUN</span></button>
-          <button class="mod-btn" onclick="sendCommand('work mode')"><span>WORK MODE</span><span class="mod-led">RUN</span></button>
+          <button class="mod-btn" onclick="sendCommand('ghost mode')"><span>👻 GHOST GUARD</span><span class="mod-led">SEC</span></button>
+          <button class="mod-btn" onclick="sendCommand('hacker mode')"><span>🧠 HACKER MATRIX</span><span class="mod-led">DEV</span></button>
+          <button class="mod-btn" onclick="sendCommand('creator mode')"><span>🎬 CREATOR STUDIO</span><span class="mod-led">PRO</span></button>
+          <button class="mod-btn" onclick="sendCommand('night mode')"><span>🌙 NIGHT CHILL</span><span class="mod-led">DIM</span></button>
+          <button class="mod-btn" onclick="sendCommand('panic mode')"><span>⚡ PANIC BOSS KEY</span><span class="mod-led">HIDE</span></button>
+          <button class="mod-btn" onclick="toggleMiniMode(true)"><span>🛸 MINI ORB</span><span class="mod-led">POP</span></button>
           <button class="mod-btn" id="awayBtn" onclick="toggleAway()"><span>AWAY GUARD</span><span class="mod-led" id="awayState">OFF</span></button>
           <button class="mod-btn" id="clapBtn" onclick="toggleClap()"><span>DOUBLE-CLAP</span><span class="mod-led" id="clapState">OFF</span></button>
           <button class="mod-btn" id="bgBtn" onclick="toggleBg()"><span>BG LISTEN</span><span class="mod-led" id="bgState">OFF</span></button>
@@ -688,6 +723,10 @@ async function sendCommand(text) {
     const j = await r.json();
     isThinking = false;
     if (j.actions && j.actions.persona) applyPersonaUI(j.actions.persona);
+    if (j.actions && j.actions.theme === "MATRIX") document.body.className = "theme-MATRIX";
+    if (j.actions && j.actions.mode === "mini") toggleMiniMode(true);
+    if (j.actions && j.actions.mode === "full") toggleMiniMode(false);
+    if (j.actions && j.actions.silent) { stopAllAudio(); return; }
     if (j.actions && j.actions.latency_ms !== undefined) document.getElementById("voiceTag").textContent = `⚡ ${j.actions.latency_ms}ms`;
     const rep = j.reply || "Done boss!";
     addMsg("ai", rep);
@@ -963,8 +1002,149 @@ function drawMiniWave() {
   mg.stroke();
 }
 
+
+function toggleMiniMode(on) {
+  document.body.classList.toggle("mini-mode", !!on);
+}
+
+/* ── LIVING 3D VENOM MOVIE SYMBIOTE ORB ── */
+function drawVenomSymbiote(t, energy) {
+  ctx.clearRect(0, 0, CW, CH);
+  ctx.save();
+  ctx.translate(CX, CY);
+
+  // Dark blood-crimson ambient aura
+  const aura = ctx.createRadialGradient(0, 0, 35, 0, 0, 245);
+  aura.addColorStop(0, "rgba(255, 22, 48, 0.28)");
+  aura.addColorStop(0.55, "rgba(95, 0, 18, 0.16)");
+  aura.addColorStop(1, "transparent");
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(0, 0, 250, 0, Math.PI * 2); ctx.fill();
+
+  // Outer writhing black-crimson tendrils (14 organic arms!)
+  const tendrilCount = 14;
+  for (let i = 0; i < tendrilCount; i++) {
+    const baseAng = (i / tendrilCount) * Math.PI * 2 + t * 0.22;
+    const sway = Math.sin(t * 2.2 + i * 1.7) * 0.28;
+    const reach = 152 + Math.sin(t * 3.1 + i * 2.3) * 26 + energy * 48;
+    const x0 = Math.cos(baseAng) * 86;
+    const y0 = Math.sin(baseAng) * 86;
+    const cx1 = Math.cos(baseAng + sway) * (reach * 0.72);
+    const cy1 = Math.sin(baseAng + sway) * (reach * 0.72);
+    const x1 = Math.cos(baseAng - sway * 0.6) * reach;
+    const y1 = Math.sin(baseAng - sway * 0.6) * reach;
+
+    ctx.strokeStyle = i % 3 === 0 ? "rgba(255, 30, 56, 0.55)" : "rgba(18, 18, 22, 0.96)";
+    ctx.lineWidth = i % 3 === 0 ? 4.5 : (11 - (i % 4) * 2);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx1, cy1, x1, y1);
+    ctx.stroke();
+
+    // Wet specular highlight streak along tendril
+    if (i % 2 === 0) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx1, cy1, x1, y1);
+      ctx.stroke();
+    }
+  }
+
+  // Deforming 3D Liquid Black Symbiote Sphere silhouette
+  const pts = 64;
+  const baseR = 112 + energy * 18;
+  ctx.beginPath();
+  for (let i = 0; i <= pts; i++) {
+    const a = (i / pts) * Math.PI * 2;
+    const ripple =
+      Math.sin(a * 5 + t * 2.8) * (7 + energy * 10) +
+      Math.cos(a * 9 - t * 3.6) * (4 + energy * 7) +
+      Math.sin(a * 3 + t * 1.6) * 5;
+    const r = baseR + ripple;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+
+  // Glossy obsidian liquid body gradient
+  const bodyG = ctx.createRadialGradient(-34, -40, 12, 0, 0, baseR + 24);
+  bodyG.addColorStop(0, "#3a3d46");
+  bodyG.addColorStop(0.22, "#15161b");
+  bodyG.addColorStop(0.62, "#050507");
+  bodyG.addColorStop(0.92, "#190206");
+  bodyG.addColorStop(1, "#ff1e38");
+  ctx.fillStyle = bodyG;
+  ctx.fill();
+
+  // Wet outer symbiote rim glow
+  ctx.strokeStyle = isSpeaking ? "rgba(255, 40, 68, 0.9)" : "rgba(255, 30, 56, 0.45)";
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Sweeping glossy liquid veins / specular arcs
+  ctx.save();
+  ctx.clip();
+  for (let v = 0; v < 5; v++) {
+    ctx.strokeStyle = v % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(255,30,56,0.28)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    const off = Math.sin(t * 1.5 + v * 1.4) * 35;
+    ctx.arc(off, -18 + v * 14, 72 + v * 12, -0.8 + t * 0.3, 1.3 + t * 0.3);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ICONIC PREDATOR SYMBIOTE EYES (Left + Right — glow flares when speaking!)
+  const blink = (Math.sin(t * 0.7) > 0.985) ? 0.12 : 1.0;
+  const eyeGlow = isSpeaking ? 26 : 14;
+  const eyeColor = isSpeaking ? "#fff5f7" : "#f5f8ff";
+  const eyeRim = isSpeaking ? "#ff1e38" : "rgba(255,255,255,0.85)";
+
+  const drawEye = (side) => {
+    ctx.save();
+    ctx.scale(side, blink);
+    ctx.shadowColor = eyeRim;
+    ctx.shadowBlur = eyeGlow;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.moveTo(14, 8);
+    ctx.quadraticCurveTo(46, -24, 78, -32);
+    ctx.quadraticCurveTo(64, -2, 34, 16);
+    ctx.quadraticCurveTo(22, 20, 14, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+  drawEye(1);
+  drawEye(-1);
+
+  // Subtle fierce jaw pulse glow when speaking
+  if (energy > 0.25) {
+    ctx.strokeStyle = `rgba(255, 40, 68, ${Math.min(0.85, energy * 0.75)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 26, 46, 0.25, Math.PI - 0.25);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  drawMiniWave();
+}
+
 function drawMayaSphere() {
   const speed = isSpeaking ? 0.022 : isListening ? 0.017 : isThinking ? 0.028 : 0.0065;
+  if (currentPersona === 'VENOM') {
+    rotY += speed;
+    const targetE = isSpeaking ? (0.65 + 0.35 * Math.abs(Math.sin(rotY * 7))) : isListening ? 0.5 : isThinking ? 0.55 : 0.14;
+    audioEnergy += (targetE - audioEnergy) * 0.15;
+    drawVenomSymbiote(rotY * 3.0, audioEnergy);
+    requestAnimationFrame(drawMayaSphere);
+    return;
+  }
   rotY += speed;
   const targetE = isSpeaking ? (0.65 + 0.35 * Math.abs(Math.sin(rotY * 7)))
     : isListening ? (0.45 + 0.25 * Math.abs(Math.sin(rotY * 5)))
